@@ -1,5 +1,78 @@
 # Changelog
 
+## [5.16.1] - 2026-12-10
+
+### Changed
+ * Same code as 5.16.0. 5.16.0 was tagged from master without a release branch
+   and with an incomplete changelog. 5.16.1 is made from the `5.16` branch.
+
+## [5.16.0] - 2026-12-09
+
+### Added
+ * New error codes `NABTO_CLIENT_EC_CERTIFICATE_VERIFICATION_FAILED`, returned
+   if the TLS certificate of the basestation could not be verified, and
+   `NABTO_CLIENT_EC_RESPONSE_TOO_LARGE`, returned if a CoAP response payload is
+   larger than 1 MiB.
+ * `--sct` option to the `simple_coap_client` example.
+ * Experimental: Nabto Edge datagrams and UDP tunnels. The
+   `nabto_client_udp_tunnel_*` functions in `nabto_client_experimental.h`
+   open a tunnel to a UDP service of a device with the matching experimental
+   embedded SDK and give the application a local UDP port. The feature, its
+   protocol and its API can change or be removed in a later release without
+   notice.
+
+### Changed
+ * DTLS, keys, fingerprints and password authentication now use OpenSSL
+   instead of mbedTLS, also on iOS. The `MBEDTLS_DEBUG_LEVEL` environment
+   variable no longer has an effect.
+ * nabto-common-cpp is updated and is now built as a vcpkg overlay port
+   (`build-scripts/vcpkg/ports/nabto-common-cpp`) from the `common`
+   submodule and used through `find_package(NabtoCommonCpp)`. mbedTLS is no
+   longer a dependency.
+ * The minimum supported Apple OS versions are now macOS 11.0 and iOS 15.0
+   (previously macOS 10.15 and iOS 13.0). The Apple builds now use Xcode 26,
+   which only supports deployment targets from macOS 11 and iOS 15.
+ * The client now refuses streams opened by the device, since it never
+   listens for them, instead of queueing them until the connection closes.
+ * Only AES128 CCM and GCM cipher suites are offered in DTLS.
+ * CoAP responses are limited to 1 MiB.
+ * The connection option `KeepAliveRetryInterval` must be greater than 0, and
+   connection options are validated before they are applied.
+ * The library is now built as C++20 and the vendored 3rd party libraries are
+   removed in favour of vcpkg.
+ * The log callback is thread safe and can be removed after the client is
+   stopped.
+
+### Fixed
+ * Crash on a null default channel after an unexpected first DTLS packet.
+ * Connection teardown, keep alive and `CLOSED` events: `CLOSED` is sent once,
+   the keep alive callback is no longer called twice, pending connection event
+   waits are resolved when the connection stops and the DTLS connection is kept
+   alive in the hello timer handler.
+ * Listeners (mDNS resolver, connection events) are initialized and released on
+   the io thread. TCP tunnels are stopped and released on the io thread in
+   `nabto_client_tcp_tunnel_free`, and a TCP tunnel open or accept is not
+   completed after stop.
+ * The relay device-attached callback is invoked only once.
+ * The P2P socket receive loop stops on persistent errors.
+ * Future timed waits, waking waiters with callbacks and lock reset.
+ * CoAP payloads are kept valid and requests are stopped when freed.
+ * Packets shorter than the header are dropped.
+ * An mDNS cache is not created after the context is stopped.
+ * Apple: an off-by-one in the mDNS TXT record parser, the mDNS browser and
+   services are stopped on their own thread, an mDNS query retain cycle is
+   broken, HTTP header handling and partial transfers are fixed and stopping
+   cancels HTTP requests.
+ * Leak of Java byte arrays in the SWIG typemaps.
+ * Several lifetime, thread safety and exception safety fixes in the C++
+   wrapper.
+
+### Security
+ * Secrets are redacted from API logs and NULL string arguments are rejected.
+ * Password authentication secrets handling is hardened.
+ * The relay load balancer response and the rendezvous handling of device input
+   and probes are hardened, and the nesting of all parsed CBOR is bounded.
+
 ## [5.15.5] - 2026-10-21
 
 ### Security
