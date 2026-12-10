@@ -16,13 +16,13 @@ jobs:
     runs-on: ${{matrix.os}}
     strategy:
       matrix:
-        os: [windows-2022, macos-14]
+        os: [windows-2022, macos-26]
         include:
           - os: windows-2022
             installFolder: "nabto-client-sdk-examples-windows_x86-64"
             compression: "zip"
             compressionCommand: "7z a"
-          - os: macos-14
+          - os: macos-26
             installFolder: "nabto-client-sdk-examples-macos-universal"
             compression: "tar.gz"
             compressionCommand: "tar -czf"
